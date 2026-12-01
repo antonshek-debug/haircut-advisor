@@ -198,6 +198,8 @@ const resultEl = el("result");
 const measurementsEl = el("measurements");
 const saveStatusEl = el("save-status");
 const retrySaveBtn = el("retry-save");
+const copyBtn = el("copy-code");
+const copyNoteEl = el("copy-note");
 const inputs = [el("camera"), el("gallery")];
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -503,9 +505,29 @@ export function showCelebs(shape, style, thumb) {
   el("celebs").replaceChildren(...tiles);
 }
 
+const claudePrompt = (code) => `Look up my haircut-advisor result ${code}`;
+
+function showCopy(visible) {
+  copyBtn.hidden = !visible;
+  copyNoteEl.hidden = !visible;
+  copyNoteEl.textContent = "Paste it into Claude. It needs the haircut-advisor connector, or ask at the exhibition stand.";
+}
+
+copyBtn.addEventListener("click", async () => {
+  const text = claudePrompt(el("code").textContent);
+  try {
+    await navigator.clipboard.writeText(text);
+    copyNoteEl.textContent = "Copied. Paste it into Claude. It needs the haircut-advisor connector, or ask at the exhibition stand.";
+  } catch (err) {
+    console.error(err);
+    copyNoteEl.textContent = `Copying did not work. Type this into Claude: ${text}`;
+  }
+});
+
 // Insert only. The page never reads the row back (it has no right to).
 async function save() {
   retrySaveBtn.hidden = true;
+  showCopy(false);
   saveStatusEl.textContent = "Saving…";
   for (let attempt = 0; attempt < 3; attempt++) {
     const { error } = await supabase.from("results").insert(pendingRow);
@@ -513,6 +535,7 @@ async function save() {
       el("code").textContent = pendingRow.code;
       saveStatusEl.textContent = "Saved. Keep this code to ask Claude about your result.";
       pendingRow = null;
+      showCopy(true);
       return;
     }
     if (error.code === "23505") {
