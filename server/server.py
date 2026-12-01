@@ -49,6 +49,7 @@ DB_ERROR = (
     "open its dashboard to wake it, then try again."
 )
 MAX_CUTS = 5
+CLOSE_CALL_POINTS = 10  # same number as docs/app.js
 
 mcp = FastMCP(
     "haircut-advisor",
@@ -186,6 +187,17 @@ RESULT_COLUMNS = (
 )
 
 
+def close_call_lines(row: dict) -> list[str]:
+    """One line if the top two scores are within CLOSE_CALL_POINTS, else none."""
+    gap = round(row["score_1"] * 1000) - round(row["score_2"] * 1000)
+    if gap > CLOSE_CALL_POINTS * 10:
+        return []
+    return [
+        f"Close call: the top two scores are within {CLOSE_CALL_POINTS} points, "
+        f"so another photo could give {row['shape_2']} instead."
+    ]
+
+
 @mcp.tool
 async def get_result(code: str) -> str:
     """Read one saved result by its 6-character code. Read-only: it changes nothing.
@@ -193,11 +205,11 @@ async def get_result(code: str) -> str:
     Use this when someone gives the code the phone page showed them.
     Case and spaces in the code do not matter.
 
-    Returns the two closest face shapes with scores, the 4 measurements, the
-    person's own choices (length, texture, style), and haircut suggestions
-    for the closest shape and those choices. If no result has that code, or
-    the code is not 6 valid characters, returns "No result with that code."
-    There is no way to list results or search them.
+    Returns the two closest face shapes with scores (and a note if it is a
+    close call), the 4 measurements, the person's own choices (length, texture,
+    style), and haircut suggestions for the closest shape and those choices.
+    If no result has that code, or the code is not 6 valid characters, returns
+    "No result with that code." There is no way to list results or search them.
 
     Args:
         code: The 6-character code from the phone page, for example "K7MP3Q".
@@ -226,6 +238,7 @@ async def get_result(code: str) -> str:
         f"Result {row['code']} (saved {row['created_at'][:10]})",
         f"Closest shape: {row['shape_1']} (score {row['score_1']:.2f})",
         f"Second closest: {row['shape_2']} (score {row['score_2']:.2f})",
+        *close_call_lines(row),
         "Measurements:",
         f"- Face length / cheekbone width: {row['length_ratio']:.3f}",
         f"- Forehead width / cheekbone width: {row['forehead_ratio']:.3f}",

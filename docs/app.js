@@ -89,6 +89,11 @@ const MAX_SIDE = 1024;
 // Code alphabet: no 0, O, 1 or I. 32 characters, so one random byte maps evenly.
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
+// Top two scores this close (in points, 0-100) are a close call: with the photo
+// noise measured so far, a second photo often gives the other shape (TESTS.md).
+// server/server.py uses the same number.
+export const CLOSE_CALL_POINTS = 10;
+
 const CUTS_MIN = 3;
 const CUTS_MAX = 5;
 
@@ -107,6 +112,12 @@ export function classify(m) {
   return raw
     .map((r) => ({ shape: r.shape, score: r.raw / total }))
     .sort((a, b) => b.score - a.score || a.shape.localeCompare(b.shape));
+}
+
+// Uses the scores as saved (3 decimals), so the page and get_result agree.
+export function isCloseCall(first, second) {
+  const saved = (s) => Math.round(Number(s.score.toFixed(3)) * 1000);
+  return saved(first) - saved(second) <= CLOSE_CALL_POINTS * 10;
 }
 
 // Picks 3-5 cuts for the choices. Exact matches first. If there are fewer
@@ -545,6 +556,8 @@ formEl.addEventListener("submit", async (event) => {
   const cuts = pickHaircuts(data, choices);
   el("shape-1").textContent = `Closest shape: ${capital(first.shape)} (${percent(first.score)})`;
   el("shape-2").textContent = `Second closest: ${capital(second.shape)} (${percent(second.score)})`;
+  el("close-call").textContent = `Close call: another photo could give ${capital(second.shape)} instead.`;
+  el("close-call").hidden = !isCloseCall(first, second);
   showCuts(cuts);
   showCelebs(first.shape, choices.style, current.thumb);
   el("avoid").textContent = cuts[0].avoid;

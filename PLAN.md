@@ -36,6 +36,9 @@ Why measure instead of letting Claude look at the photo: the same photo gives th
 | Haircut pictures (added 2026-11-14, removed 2026-11-15) | None. Neutral line drawings (Phase 4b) and an overlay on the user's photo were both built and then removed, because neither looked good enough. The result shows people with a similar face shape instead (next row). |
 | People with a similar face shape (added 2026-11-15) | The result shows well-known people that style articles describe as having the user's face shape, next to the user's own photo. The labels are the articles' opinions: **nobody on the list is measured.** Photos are freely licensed ones from Wikimedia Commons, with a credit line. The user's photo is still never uploaded. |
 | Guide over the page (added 2026-12-01) | Every time the phone page loads, a dark overlay shows a card with 4 short steps, the consent line and a Start button. A "How it works" button opens it again. It stores nothing on the phone. The consent line also stays on the page. |
+| Close call (added 2026-12-01) | When the top two scores are within 10 points, the page and `get_result` say that another photo could give the second shape. The cut-off comes from a simulation with the photo noise in `tests/TESTS.md`. Scores and saved data do not change. |
+| Copy for Claude (added 2026-12-01) | A button under the code copies "Look up my haircut-advisor result <code>". |
+| Korean (added 2026-12-01) | The page starts in Korean on Korean phones, with a switch. The choice is kept in the address (`?lang=ko`), not on the phone. Haircut texts come from `docs/ko.json`; missing ones fall back to English. The MCP tools stay in English. **A Korean speaker checks the list and I approve it before it goes live.** |
 | AI try-on (added 2026-11-15, optional, Phase 10) | Opt-in only. A "Try it on my photo" button on each suggested cut sends the selfie to an outside AI image service and shows the edited photo. **Nothing is uploaded unless the user taps the button and accepts the warning.** We store no photo and no edited picture. The API key lives in a Supabase Edge Function, never in the page. Build only after Phase 8 works. |
 
 ## 3. Architecture
@@ -112,7 +115,7 @@ Photo-quality checks: no face found; more than one face; head turned or tilted; 
 ## 7. Phone page
 - One page, works on phones first.
 - Guide (added 2026-12-01): a dark overlay with 4 steps, the consent line and a Start button, on every load. It must not wait for MediaPipe to load.
-- Step 1: a consent line, shown before the camera: "Your photo stays on your phone. Only 4 measurements and your choices are saved. No name."
+- Step 1: a consent line, shown before the camera: "Your photo stays on your phone. Only measurements, your result and your choices are saved, under a random code. No name."
 - Step 2: a "Take photo" button (`<input type="file" accept="image/*" capture="user">`). It opens the front camera or the gallery.
 - Step 3: choices: length, texture, style. **The user picks style. The page never guesses gender, age or ethnicity.**
 - Step 4: the result: top 2 shapes, 3–5 cuts with reasons, 1 cut to avoid, the caveat, and the code.
@@ -175,6 +178,9 @@ Write the expected result before building. Record the actual result after each p
 | 16 | Phase 10: tap "Try it on my photo", accept the warning | An edited photo appears, labelled "AI-generated"; no photo is stored in Supabase |
 | 17 | Phase 10: call the Edge Function with a wrong passcode, or after the daily limit | Refused with a clear message; no paid request is made |
 | 18 | Load the page, close the guide, open it again, reload | The guide shows on every load, closes with Start, and reopens with "How it works"; camera and gallery still work after it |
+| 19 | A result whose top two scores are within 10 points, and one whose are not | The close-call line shows for the first only, on the page and in `get_result` |
+| 20 | Tap "Copy for Claude" after a saved result | The clipboard holds "Look up my haircut-advisor result <code>"; no button when the save failed |
+| 21 | Open the page with `?lang=ko`, switch to English and back, reload | All text changes, photo and result stay; reload keeps the language; nothing is stored; a missing Korean text shows in English |
 
 ## 12. Phases
 Each phase ends with its checks passing and a git commit with a short message.

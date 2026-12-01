@@ -16,7 +16,7 @@
       <li><strong>See</strong> your closest face shape and haircuts to try.</li>
       <li><strong>Keep your code.</strong> Claude can look up your result with it.</li>
     </ol>
-    <p class="consent">Your photo stays on your phone. Only 4 measurements and your choices are saved. No name.</p>
+    <p class="consent">Your photo stays on your phone. Only measurements, your result and your choices are saved, under a random code. No name.</p>
     <form method="dialog"><button class="btn primary">Start</button></form>
   </dialog>
 
@@ -27,7 +27,7 @@
     </header>
 
     <!-- Step 1: consent, shown before the camera -->
-    <p class="consent">Your photo stays on your phone. Only 4 measurements and your choices are saved. No name.</p>
+    <p class="consent">Your photo stays on your phone. Only measurements, your result and your choices are saved, under a random code. No name.</p>
 
     <!-- Step 2: photo -->
     <div class="buttons">
@@ -83,6 +83,7 @@
       <h2>Your result</h2>
       <p id="shape-1" class="shape"></p>
       <p id="shape-2" class="small"></p>
+      <p id="close-call" hidden></p>
 
       <h3>Haircuts to try</h3>
       <ol id="cuts"></ol>
