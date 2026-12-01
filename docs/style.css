@@ -24,6 +24,8 @@
 
 * { box-sizing: border-box; }
 
+[hidden] { display: none !important; } /* .btn sets display, which would show hidden buttons */
+
 body {
   margin: 0;
   background: var(--bg);

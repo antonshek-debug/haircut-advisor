@@ -291,6 +291,8 @@ Run by Claude on this PC in the browser pane, with MediaPipe's own sample portra
 
 Not done: a real clipboard on a phone.
 
+Found on the way: `.btn { display: block }` overrode the `hidden` attribute, so "Try saving again" was always visible in the code box, and the new copy button would have been too. The first run of test 20 missed it because it only read the `hidden` property. Fixed with one CSS rule, and checked again by what is actually drawn: after a save only the copy button shows, after a failed save only "Try saving again" shows.
+
 #### Where the 10-point cut-off comes from
 
 A simulation: take a face, add random noise to its 4 measurements twice, and see if the closest shape is the same. The noise is the spread of the tester's 4 photos (standard deviation: length 0.0112, forehead 0.0019, jaw 0.0083, jaw angle 1.99°). The faces are the 8 logged below, 80,000 runs.
