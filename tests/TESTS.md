@@ -241,6 +241,19 @@ Found while checking: FastMCP leaves out a docstring's `Returns:` section, and a
 | Parameter descriptions | Still present | Yes, from `Args:` | pass |
 | One call per tool over stdio | Same answers as before | heart/short cuts; "No result with that code."; 11 results | pass |
 
+### Wake page reloads itself (2026-12-01)
+
+Requested by the tester. `GET /` is now a small page that reloads every 10 minutes while it is open, so Render's free server does not reach its 15 idle minutes. Checked by Claude, locally.
+
+| Check | Expected | Actual | Result |
+|---|---|---|---|
+| Reload on time (test copy, 1 "minute" = 0.5 s, about 18 s in Chrome) | 3 reloads, 2 requests each, plus the first load = 7 requests | 7 | pass |
+| Server stopped, then started again | Page keeps trying and recovers | 4 requests after the restart | pass |
+| HTTP: one call per tool | Work | All 3 | pass |
+| stdio | Works | `get_result("ZZZZZZ")` as before | pass |
+| A real 10-minute wait on Render | Server stays awake | not run | open |
+| On the iPad | Page reloads while in front | not run | open |
+
 ## Tuning data (for Phase 4)
 
 Readings from the tester's phone, 2026-11-14, all with "Photo checks passed". 4 different photos of the same person (confirmed by the tester).

@@ -22,7 +22,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastmcp import FastMCP
 from starlette.requests import Request
-from starlette.responses import PlainTextResponse
+from starlette.responses import HTMLResponse
 from supabase import AsyncClient, acreate_client
 
 logging.basicConfig(
@@ -279,10 +279,45 @@ async def class_stats() -> str:
     return "\n".join(lines)
 
 
+# Render's free server sleeps after 15 idle minutes. While this page is open it
+# reloads every 10 minutes, so the server stays awake during a demo. It reloads
+# only when the server answers; if not, it tries again after 1 minute.
+WAKE_PAGE = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>haircut-advisor server</title>
+</head>
+<body style="font: 18px/1.5 system-ui, sans-serif; margin: 24px">
+  <p>haircut-advisor MCP server is running. The MCP address is /mcp.</p>
+  <p>This page reloads every 10 minutes to keep the server awake. Keep it open and in front.</p>
+  <p id="status"></p>
+  <script>
+    const MINUTE = 60 * 1000;
+    const status = document.getElementById("status");
+    status.textContent = "Last loaded: " + new Date().toLocaleTimeString();
+    async function reload() {
+      try {
+        const response = await fetch("/", { cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        location.reload();
+      } catch (error) {
+        status.textContent = "Server not reached at " + new Date().toLocaleTimeString() + ". Trying again in 1 minute.";
+        setTimeout(reload, MINUTE);
+      }
+    }
+    setTimeout(reload, 10 * MINUTE);
+  </script>
+</body>
+</html>
+"""
+
+
 @mcp.custom_route("/", methods=["GET"])
-async def home(request: Request) -> PlainTextResponse:
-    """Plain page for the HTTP server. Open it once to wake Render before a demo."""
-    return PlainTextResponse("haircut-advisor MCP server is running. The MCP address is /mcp.")
+async def home(request: Request) -> HTMLResponse:
+    """Page for the HTTP server. Keep it open to keep Render awake during a demo."""
+    return HTMLResponse(WAKE_PAGE, headers={"Cache-Control": "no-store"})
 
 
 def main() -> None:
