@@ -21,6 +21,8 @@ Expected results come from PLAN.md section 11. Record the actual result after ea
 | 13 | (removed 2026-11-15 with the haircut drawings) | — | 4b | removed |
 | 14 | Open a result on the phone | The result shows my photo next to 3 or 4 people for my shape and style; each has a photo credit and a source link; the page sends no image to any server | 4c | pass (2026-11-15) |
 | 18 | Load the page, close the guide, open it again, reload | The guide shows on every load, closes with Start, and reopens with "How it works"; camera and gallery still work after it | added 2026-12-01 | pass (2026-12-01) |
+| 19 | A result whose top two scores are within 10 points, and one whose are not | The close-call line shows only for the first one, on the page and in `get_result` | added 2026-12-01 | pass on the PC (2026-12-01); not yet on a phone |
+| 20 | Tap "Copy for Claude" after a saved result | The clipboard holds "Look up my haircut-advisor result <code>"; no button when the save failed | added 2026-12-01 | pass on the PC, clipboard simulated (2026-12-01); not yet on a phone |
 
 ## Run log
 
@@ -271,6 +273,40 @@ Requested by the tester. Checked by Claude in the browser pane against the local
 | MediaPipe CDN blocked | Guide still opens | Yes | pass |
 | Live page at phone size | Guide opens and closes, camera button ready, files match the commit | Yes | pass |
 | Phone and iPad: guide, camera | Work | Reported by the tester: both work | pass |
+
+### Close call and Copy for Claude (2026-12-01)
+
+Run by Claude on this PC in the browser pane, with MediaPipe's own sample portrait, made wider in steps to change its shape. The insert was replaced by a stub, so no row was saved. The sample face smiles and the page refused it, so the smile scores were removed for these runs.
+
+| Test | Check | Actual | Status |
+|---|---|---|---|
+| 19 | oblong 86%, oval 10% | no close-call line | pass |
+| 19 | oblong 41%, oval 36% | "Close call: another photo could give Oval instead." | pass |
+| 19 | oval 39%, oblong 34% | "Close call: another photo could give Oblong instead." | pass |
+| 19 | Server function: gaps of 7.1, 10.0 and 0 points; 10.1 and 72.2 points | line; no line | pass |
+| 19 | `get_result("CJ663Q")` over stdio (41% and 34%) | line shows | pass |
+| 20 | Copy after a saved result | "Look up my haircut-advisor result <code>" was sent to the clipboard, and the note says "Copied." | pass |
+| 20 | Save fails | code `------`, no copy button; after "Try saving again" works, the button shows | pass |
+| 20 | Clipboard refused | The note shows the sentence to type | pass |
+
+Not done: a real clipboard on a phone.
+
+#### Where the 10-point cut-off comes from
+
+A simulation: take a face, add random noise to its 4 measurements twice, and see if the closest shape is the same. The noise is the spread of the tester's 4 photos (standard deviation: length 0.0112, forehead 0.0019, jaw 0.0083, jaw angle 1.99°). The faces are the 8 logged below, 80,000 runs.
+
+| Gap between the top two scores | A second photo gives another closest shape |
+|---|---|
+| 0–5 points | 47% |
+| 5–10 | 36% |
+| 10–15 | 26% |
+| 15–20 | 19% |
+| 20–25 | 10% |
+| 25–30 | 4% |
+
+With a cut-off of 10, about 35% of results get the line. Of the results without the line, about 12% would still change. With a simulated population instead of the 8 faces: 37% and 11%.
+
+Limits: the noise comes from one person and 4 photos, so this is a rough guide. The line says "could", not "will".
 
 ## Tuning data (for Phase 4)
 

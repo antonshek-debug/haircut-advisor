@@ -14,6 +14,10 @@ QR #1 for this address is `tools/qr-page.png`. To make it again, or to make a QR
 uv run tools/make_qr.py https://antonshek-debug.github.io/haircut-advisor/ tools/qr-page.png
 ```
 
+After a result is saved, "Copy for Claude" copies `Look up my haircut-advisor result <code>` to paste into Claude.
+
+A result is marked as a close call when its top two scores are within 10 points. Where that number comes from is in [tests/TESTS.md](tests/TESTS.md). It is set in both `docs/app.js` and `server/server.py` (`CLOSE_CALL_POINTS`); change both together.
+
 ## People with a similar face shape
 
 `docs/celebrities.json` lists well-known people that style articles describe as having each face shape, with a source link per person. Nobody on the list was measured. Their photos in `docs/celebs/` are freely licensed ones from Wikimedia Commons; the author and licence of each are in the JSON file and shown as a credit on the page.
@@ -43,7 +47,7 @@ The server is in `server/`. It uses Python through `uv`. It reads the database w
 | Tool | What it does |
 |---|---|
 | `suggest_haircuts(face_shape, length?, texture?, style?)` | Up to 5 cuts for a face shape, one thing to avoid, and a caveat. The filters are strict. |
-| `get_result(code)` | One saved result by its 6-character code: the two closest shapes, the 4 measurements, the person's choices and matching cuts. Case and spaces do not matter. |
+| `get_result(code)` | One saved result by its 6-character code: the two closest shapes (with a note if it is a close call), the 4 measurements, the person's choices and matching cuts. Case and spaces do not matter. |
 | `class_stats()` | Totals only: number of results, date range, and the count and percent per closest shape. |
 
 Set up once:
