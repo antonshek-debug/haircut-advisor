@@ -20,7 +20,7 @@ Expected results come from PLAN.md section 11. Record the actual result after ea
 | 12 | Call the Render MCP URL from claude.ai | All 3 tools work | 8 | pass (2026-11-24) |
 | 13 | (removed 2026-11-15 with the haircut drawings) | — | 4b | removed |
 | 14 | Open a result on the phone | The result shows my photo next to 3 or 4 people for my shape and style; each has a photo credit and a source link; the page sends no image to any server | 4c | pass (2026-11-15) |
-| 18 | Load the page, close the guide, open it again, reload | The guide shows on every load, closes with Start, and reopens with "How it works"; camera and gallery still work after it | added 2026-12-01 | pass in the browser pane; phone and iPad not yet checked |
+| 18 | Load the page, close the guide, open it again, reload | The guide shows on every load, closes with Start, and reopens with "How it works"; camera and gallery still work after it | added 2026-12-01 | pass (2026-12-01) |
 
 ## Run log
 
@@ -269,7 +269,8 @@ Requested by the tester. Checked by Claude in the browser pane against the local
 | 820 x 1180, dark mode | Readable | Yes | pass |
 | 667 x 330 (phone on its side) | Guide fits, Start can be reached by scrolling | Yes | pass |
 | MediaPipe CDN blocked | Guide still opens | Yes | pass |
-| Phone and iPad: guide, camera | Work | not run | open |
+| Live page at phone size | Guide opens and closes, camera button ready, files match the commit | Yes | pass |
+| Phone and iPad: guide, camera | Work | Reported by the tester: both work | pass |
 
 ## Tuning data (for Phase 4)
 
