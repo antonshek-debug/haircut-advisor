@@ -20,6 +20,7 @@ Expected results come from PLAN.md section 11. Record the actual result after ea
 | 12 | Call the Render MCP URL from claude.ai | All 3 tools work | 8 | pass (2026-11-24) |
 | 13 | (removed 2026-11-15 with the haircut drawings) | — | 4b | removed |
 | 14 | Open a result on the phone | The result shows my photo next to 3 or 4 people for my shape and style; each has a photo credit and a source link; the page sends no image to any server | 4c | pass (2026-11-15) |
+| 18 | Load the page, close the guide, open it again, reload | The guide shows on every load, closes with Start, and reopens with "How it works"; camera and gallery still work after it | added 2026-12-01 | pass in the browser pane; phone and iPad not yet checked |
 
 ## Run log
 
@@ -253,6 +254,22 @@ Requested by the tester. `GET /` is now a small page that reloads every 10 minut
 | stdio | Works | `get_result("ZZZZZZ")` as before | pass |
 | A real 10-minute wait on Render | Server stays awake | not run | open |
 | On the iPad | Page reloads while in front | not run | open |
+
+### Guide over the phone page (2026-12-01)
+
+Requested by the tester. Checked by Claude in the browser pane against the local page. Nothing was saved to `results`. The script is in `index.html`, not `app.js`, so the guide does not wait for MediaPipe.
+
+| Check | Expected | Actual | Result |
+|---|---|---|---|
+| Load at 375 x 812 | Guide over a dark page, no sideways scroll, page behind cannot be tapped | Yes | pass |
+| Start, and Esc | Guide closes, page scrolls again | Yes | pass |
+| Gallery photo after the guide | Measured; camera button enabled | Length 1.253 on a test photo; enabled | pass |
+| "How it works" with a photo on screen | Guide reopens, photo and measurements kept | Yes | pass |
+| Reload | Guide shows again, photo gone, nothing in browser storage | Yes | pass |
+| 820 x 1180, dark mode | Readable | Yes | pass |
+| 667 x 330 (phone on its side) | Guide fits, Start can be reached by scrolling | Yes | pass |
+| MediaPipe CDN blocked | Guide still opens | Yes | pass |
+| Phone and iPad: guide, camera | Work | not run | open |
 
 ## Tuning data (for Phase 4)
 

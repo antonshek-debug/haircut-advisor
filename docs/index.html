@@ -7,8 +7,24 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Guide: shown over the page on every load -->
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title" tabindex="-1" autofocus>How it works</h2>
+    <ol>
+      <li><strong>Take a selfie.</strong> Face the camera, mouth closed, hair off your forehead.</li>
+      <li><strong>Choose</strong> your hair length, texture and style.</li>
+      <li><strong>See</strong> your closest face shape and haircuts to try.</li>
+      <li><strong>Keep your code.</strong> Claude can look up your result with it.</li>
+    </ol>
+    <p class="consent">Your photo stays on your phone. Only 4 measurements and your choices are saved. No name.</p>
+    <form method="dialog"><button class="btn primary">Start</button></form>
+  </dialog>
+
   <main>
-    <h1>Haircut Advisor</h1>
+    <header>
+      <h1>Haircut Advisor</h1>
+      <button id="open-guide" type="button" hidden>How it works</button>
+    </header>
 
     <!-- Step 1: consent, shown before the camera -->
     <p class="consent">Your photo stays on your phone. Only 4 measurements and your choices are saved. No name.</p>
@@ -105,6 +121,17 @@
     </details>
   </main>
 
+  <script>
+    // Not in app.js: that file waits for the MediaPipe library, and the guide
+    // must open at once, even if the library does not load.
+    const guide = document.getElementById("guide");
+    if (guide.showModal) {
+      const openGuide = document.getElementById("open-guide");
+      openGuide.hidden = false;
+      openGuide.addEventListener("click", () => guide.showModal());
+      guide.showModal();
+    }
+  </script>
   <script type="module" src="app.js"></script>
 </body>
 </html>
